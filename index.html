@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211b35">
+  <title>Fairyland Online — Clan Recruitment</title>
+  <style>
+    :root { color-scheme: dark; --bg:#171426; --panel:#231e38; --line:#403858; --text:#f7f2ff; --muted:#c3b9d6; --accent:#d8b7ff; --accent2:#a9e3d1; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:32px 16px; font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--text); background:radial-gradient(ellipse at top,#35284e 0,#171426 58%); }
+    main { width:min(100%,650px); margin:0 auto; }
+    header { text-align:center; margin:10px 0 24px; }
+    .sigil { font-size:42px; line-height:1.2; }
+    h1 { margin:8px 0 2px; font-size:clamp(26px,6vw,36px); letter-spacing:.02em; }
+    header p { margin:0; color:var(--muted); }
+    .card { padding:clamp(20px,5vw,32px); background:rgba(35,30,56,.96); border:1px solid var(--line); border-radius:20px; box-shadow:0 18px 55px #09071180; }
+    label, legend { display:block; font-weight:650; margin-bottom:9px; }
+    input, select { width:100%; min-height:48px; padding:12px 14px; border:1px solid #625477; border-radius:10px; background:#171426; color:var(--text); font:inherit; }
+    input:focus,select:focus { outline:2px solid var(--accent); outline-offset:2px; }
+    .name-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    fieldset { border:0; padding:0; margin:24px 0 0; }
+    .hint { margin:-3px 0 12px; color:var(--muted); font-size:14px; }
+    .skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+    .skill { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#1b172b; cursor:pointer; }
+    .skill input { width:18px; min-height:18px; accent-color:#c99cff; }
+    .count { color:var(--muted); font-size:13px; margin-top:10px; }
+    button { width:100%; margin-top:26px; min-height:50px; border:0; border-radius:11px; background:linear-gradient(110deg,#d9b8ff,#a9e3d1); color:#211b35; font:700 16px system-ui,sans-serif; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .status { display:none; margin-top:18px; padding:12px 14px; border-radius:10px; }
+    .status.show { display:block; }
+    .status.ok { background:#17392f; border:1px solid #39745e; }
+    .status.err { background:#46252e; border:1px solid #8e4c5d; }
+    footer { text-align:center; margin:18px 0; color:var(--muted); font-size:12px; }
+    .hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+    @media (max-width:520px) { .name-grid { grid-template-columns:1fr; gap:18px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sigil" aria-hidden="true">⚔️ ✧</div>
+    <h1>Clan Recruitment</h1>
+    <p>Fairyland Online — Global Edition</p>
+  </header>
+  <section class="card">
+    <form id="signup">
+      <div class="name-grid">
+        <div>
+          <label for="playerName">Player name</label>
+          <input id="playerName" name="playerName" maxlength="40" autocomplete="off" required placeholder="In-game character name">
+        </div>
+        <div>
+          <label for="discordName">Discord name</label>
+          <input id="discordName" name="discordName" maxlength="60" autocomplete="off" required placeholder="Your Discord name">
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Character class</legend>
+        <select id="characterClass" name="characterClass" required>
+          <option value="">Choose your class…</option>
+          <option>Acolyte of Light</option><option>Acolyte of Dark</option><option>Mage</option>
+          <option>Priest</option><option>Beastmaster</option><option>Martial Artist</option>
+          <option>Trader</option><option>Axeman</option><option>Bladesman</option><option>Swordsman</option>
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Working skills</legend>
+        <p class="hint">Choose 1–3 skills you want to specialize in.</p>
+        <div class="skills" id="skills">
+          <label class="skill"><input type="checkbox" name="skills" value="Apothecary"> Apothecary</label>
+          <label class="skill"><input type="checkbox" name="skills" value="Brewing"> Brewing</label>
+          <label class="skill"><input type="checkbox" name="skills" value="Cooking"> Cooking</label>
+          <label class="skill"><input type="checkbox" name="skills" value="Gem Cutting"> Gem Cutting</label>
+          <label class="skill"><input type="checkbox" name="skills" value="Metal Working"> Metal Working</label>
+          <label class="skill"><input type="checkbox" name="skills" value="Weaving"> Weaving</label>
+        </div>
+        <div class="count" id="skillCount" aria-live="polite">0 of 3 selected</div>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <button id="submitBtn" type="submit">Submit registration</button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+  <footer>No email address or player account required.</footer>
+</main>
+<script>
+  // After deploying the Google Apps Script, paste its Web App URL between the quotes.
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoTl3GzYCjHjNSTsP4tWptpHCvNP0NRgncJ2JJUt5wBuxu0j97hNveiztcC85vOk7Umw/exec";
+
+  const form = document.getElementById("signup");
+  const checks = [...document.querySelectorAll('input[name="skills"]')];
+  const count = document.getElementById("skillCount");
+  const statusBox = document.getElementById("status");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function updateSkills() {
+    const n = checks.filter(c => c.checked).length;
+    count.textContent = `${n} of 3 selected`;
+    checks.forEach(c => c.disabled = !c.checked && n >= 3);
+  }
+  checks.forEach(c => c.addEventListener("change", updateSkills));
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    statusBox.className = "status";
+    const skills = checks.filter(c => c.checked).map(c => c.value);
+    const playerName = document.getElementById("playerName").value.trim();
+    const discordName = document.getElementById("discordName").value.trim();
+    const characterClass = document.getElementById("characterClass").value;
+
+    if (!playerName || !discordName || !characterClass || skills.length < 1 || skills.length > 3) {
+      statusBox.textContent = "Please enter both names, choose a class, and select 1–3 working skills.";
+      statusBox.className = "status show err";
+      return;
+    }
+    if (SCRIPT_URL.startsWith("PASTE_")) {
+      statusBox.textContent = "The signup form still needs its free Google Sheets connection configured. Follow the SETUP guide included with this site.";
+      statusBox.className = "status show err";
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+    try {
+      const body = new URLSearchParams({
+        playerName,
+        discordName,
+        characterClass,
+        skills: skills.join(", "),
+        website: document.getElementById("website").value
+      });
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body });
+      statusBox.textContent = "Your registration has been sent. If you don't see it in the clan sheet shortly, please contact a clan leader.";
+      statusBox.className = "status show ok";
+      form.reset();
+      updateSkills();
+    } catch (e) {
+      statusBox.textContent = "We couldn't send your registration. Please try again or contact a clan leader.";
+      statusBox.className = "status show err";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit registration";
+    }
+  });
+  updateSkills();
+</script>
+</body>
+</html>
